@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoKids - Demo de Mallas 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.95em;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 600px;
+        }
+
+        .info-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 250px;
+        }
+
+        .info-overlay h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-overlay p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .instructions h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        .stats {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        .stats div {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+        }
+
+        .stats .label {
+            color: #666;
+        }
+
+        .stats .value {
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 GeoKids</h1>
+            <p>Explorador Interactivo de Mallas 3D - Proyecto Computer Graphics</p>
+        </header>
+
+        <div class="content">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>Figuras Geométricas</h3>
+                    <div class="button-grid">
+                        <button onclick="loadMesh('cubo')">🧊 Cubo</button>
+                        <button onclick="loadMesh('piramide')">🔺 Pirámide</button>
+                        <button onclick="loadMesh('esfera')">⚪ Esfera</button>
+                        <button onclick="loadMesh('cilindro')">🥫 Cilindro</button>
+                        <button onclick="loadMesh('cono')">🍦 Cono</button>
+                        <button onclick="loadMesh('plano')">📄 Plano</button>
+                        <button onclick="loadMesh('toro')">🍩 Toro</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Opciones de Renderizado</h3>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="wireframe" checked onchange="toggleWireframe()">
+                        <label for="wireframe">Mostrar Wireframe</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="fill" checked onchange="toggleFill()">
+                        <label for="fill">Rellenar Caras</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="normals" onchange="toggleNormals()">
+                        <label for="normals">Mostrar Normales</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="culling" checked onchange="toggleCulling()">
+                        <label for="culling">Backface Culling</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="autorotate" checked onchange="toggleAutoRotate()">
+                        <label for="autorotate">Rotación Automática</label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Acciones</h3>
+                    <button onclick="validateCurrentMesh()" style="width: 100%; margin-bottom: 10px;">
+                        ✓ Validar Malla
+                    </button>
+                    <button onclick="optimizeMesh()" style="width: 100%; margin-bottom: 10px;">
+                        ⚡ Optimizar
+                    </button>
+                    <button onclick="subdivideMesh()" style="width: 100%; margin-bottom: 10px;">
+                        ➕ Subdividir
+                    </button>
+                    <button onclick="resetCamera()" style="width: 100%;">
+                        🎥 Resetear Cámara
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <h3>Estadísticas</h3>
+                    <div class="stats" id="stats">
+                        <div><span class="label">Vértices:</span><span class="value" id="stat-vertices">0</span></div>
+                        <div><span class="label">Caras:</span><span class="value" id="stat-faces">0</span></div>
+                        <div><span class="label">Triángulos:</span><span class="value" id="stat-triangles">0</span></div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h4>💡 Instrucciones</h4>
+                    <ul>
+                        <li>Click para seleccionar figura</li>
+                        <li>Arrastra para rotar</li>
+                        <li>Scroll para zoom</li>
+                        <li>Experimenta con opciones</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="canvas" width="800" height="600"></canvas>
+                <div class="info-overlay" id="info">
+                    <h4 id="mesh-name">Selecciona una figura</h4>
+                    <p id="mesh-description">Haz click en cualquier figura geométrica para comenzar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../mesh/mesh.js"></script>
+    <script src="../mesh/primitives.js"></script>
+    <script src="../mesh/validator.js"></script>
+    <script src="../mesh/optimizer.js"></script>
+    <script src="../renderer/canvas2d.js"></script>
+
+    <script>
+        // Variables globales
+        let canvas, renderer, currentMesh, animationId;
+        let rotation = { x: 0, y: 0 };
+        let autoRotate = true;
+        let isDragging = false;
+        let lastMousePos = { x: 0, y: 0 };
+
+        // Inicialización
+        window.onload = function() {
+            canvas = document.getElementById('canvas');
+            renderer = new Canvas2DRenderer(canvas);
+            
+            // Configurar eventos del mouse
+            canvas.addEventListener('mousedown', onMouseDown);
+            canvas.addEventListener('mousemove', onMouseMove);
+            canvas.addEventListener('mouseup', onMouseUp);
+            canvas.addEventListener('wheel', onWheel);
+
+            // Cargar cubo por defecto
+            loadMesh('cubo');
+            
+            // Iniciar animación
+            animate();
+        };
+
+        // Cargar malla
+        function loadMesh(type) {
+            // Limpiar malla anterior
+            renderer.clearMeshes();
+            
+            // Crear nueva malla
+            switch(type) {
+                case 'cubo':
+                    currentMesh = createCubeMesh(2);
+                    updateInfo('Cubo', 'Un hexaedro regular con 6 caras cuadradas, 8 vértices y 12 aristas.');
+                    break;
+                case 'piramide':
+                    currentMesh = createPyramidMesh(2, 2);
+                    updateInfo('Pirámide', 'Poliedro con base cuadrada y 4 caras triangulares que convergen en un vértice.');
+                    break;
+                case 'esfera':
+                    currentMesh = createSphereMesh(1.5, 24, 24);
+                    updateInfo('Esfera', 'Superficie 3D aproximada mediante subdivisión de triángulos en coordenadas esféricas.');
+                    break;
+                case 'cilindro':
+                    currentMesh = createCylinderMesh(1, 2.5, 24);
+                    updateInfo('Cilindro', 'Superficie de revolución con dos bases circulares paralelas.');
+                    break;
+                case 'cono':
+                    currentMesh = createConeMesh(1.2, 2.5, 24);
+                    updateInfo('Cono', 'Superficie de revolución con base circular que converge a un punto.');
+                    break;
+                case 'plano':
+                    currentMesh = createPlaneMesh(3, 3, 4, 4);
+                    updateInfo('Plano', 'Superficie plana subdividida en una cuadrícula de triángulos.');
+                    break;
+                case 'toro':
+                    currentMesh = createTorusMesh(1, 0.4, 32, 16);
+                    updateInfo('Toro (Dona)', 'Superficie de revolución generada al rotar un círculo alrededor de un eje.');
+                    break;
+            }
+            
+            // Aplicar color
+            currentMesh.setColor(0.3, 0.6, 0.9, 1.0);
+            
+            // Agregar al renderer
+            renderer.addMesh(currentMesh);
+            
+            // Actualizar estadísticas
+            updateStats();
+        }
+
+        // Actualizar información
+        function updateInfo(name, description) {
+            document.getElementById('mesh-name').textContent = name;
+            document.getElementById('mesh-description').textContent = description;
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            if (currentMesh) {
+                const stats = currentMesh.getStats();
+                document.getElementById('stat-vertices').textContent = stats.vertices;
+                document.getElementById('stat-faces').textContent = stats.faces;
+                document.getElementById('stat-triangles').textContent = stats.triangles;
+            }
+        }
+
+        // Validar malla actual
+        function validateCurrentMesh() {
+            if (!currentMesh) {
+                alert('No hay malla cargada');
+                return;
+            }
+            
+            const validation = validateMesh(currentMesh);
+            
+            let message = `VALIDACIÓN DE ${currentMesh.name.toUpperCase()}\n\n`;
+            message += `Estado: ${validation.valid ? '✓ VÁLIDA' : '✗ INVÁLIDA'}\n\n`;
+            
+            if (validation.issues.length === 0) {
+                message += 'No se encontraron problemas. ¡Malla perfecta!';
+            } else {
+                message += `Problemas encontrados: ${validation.issues.length}\n\n`;
+                validation.issues.slice(0, 5).forEach((issue, i) => {
+                    message += `${i + 1}. [${issue.type}] ${issue.message}\n`;
+                });
+                if (validation.issues.length > 5) {
+                    message += `\n... y ${validation.issues.length - 5} más`;
+                }
+            }
+            
+            alert(message);
+        }
+
+        // Optimizar malla
+        function optimizeMesh() {
+            if (!currentMesh) {
+                alert('No hay malla cargada');
+                return;
+            }
+            
+            const before = currentMesh.vertices.length;
+            const result = removeDuplicateVertices(currentMesh);
+            
+            alert(`OPTIMIZACIÓN COMPLETADA\n\n` +
+                  `Vértices originales: ${result.originalCount}\n` +
+                  `Vértices optimizados: ${result.optimizedCount}\n` +
+                  `Removidos: ${result.removed}\n` +
+                  `Reducción: ${result.reductionPercent}%`);
+            
+            updateStats();
+        }
+
+        // Subdividir malla
+        function subdivideMesh() {
+            if (!currentMesh) {
+                alert('No hay malla cargada');
+                return;
+            }
+            
+            const before = currentMesh.faces.length;
+            currentMesh = subdivide(currentMesh);
+            const after = currentMesh.faces.length;
+            
+            renderer.clearMeshes();
+            renderer.addMesh(currentMesh);
+            
+            alert(`SUBDIVISIÓN COMPLETADA\n\n` +
+                  `Caras antes: ${before}\n` +
+                  `Caras después: ${after}\n` +
+                  `Incremento: ${((after / before - 1) * 100).toFixed(0)}%`);
+            
+            updateStats();
+        }
+
+        // Toggle opciones
+        function toggleWireframe() {
+            renderer.config.wireframe = document.getElementById('wireframe').checked;
+        }
+
+        function toggleFill() {
+            renderer.config.fillFaces = document.getElementById('fill').checked;
+        }
+
+        function toggleNormals() {
+            renderer.config.showNormals = document.getElementById('normals').checked;
+        }
+
+        function toggleCulling() {
+            renderer.config.backfaceCulling = document.getElementById('culling').checked;
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = document.getElementById('autorotate').checked;
+        }
+
+        function resetCamera() {
+            renderer.camera.position = [0, 0, -5];
+            rotation = { x: 0, y: 0 };
+        }
+
+        // Eventos del mouse
+        function onMouseDown(e) {
+            isDragging = true;
+            lastMousePos = { x: e.clientX, y: e.clientY };
+            autoRotate = false;
+            document.getElementById('autorotate').checked = false;
+        }
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            
+            const dx = e.clientX - lastMousePos.x;
+            const dy = e.clientY - lastMousePos.y;
+            
+            rotation.y += dx * 0.01;
+            rotation.x += dy * 0.01;
+            
+            lastMousePos = { x: e.clientX, y: e.clientY };
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+        }
+
+        function onWheel(e) {
+            e.preventDefault();
+            renderer.camera.position[2] += e.deltaY * 0.01;
+        }
+
+        // Animación
+        function animate() {
+            if (currentMesh) {
+                // Auto-rotación
+                if (autoRotate) {
+                    rotation.y += 0.01;
+                }
+                
+                // Aplicar rotación a cada vértice
+                currentMesh.vertices.forEach(vertex => {
+                    const pos = [...vertex.position];
+                    
+                    // Rotación en Y
+                    const cosY = Math.cos(rotation.y);
+                    const sinY = Math.sin(rotation.y);
+                    const x = pos[0] * cosY - pos[2] * sinY;
+                    const z = pos[0] * sinY + pos[2] * cosY;
+                    
+                    // Rotación en X
+                    const cosX = Math.cos(rotation.x);
+                    const sinX = Math.sin(rotation.x);
+                    const y = pos[1] * cosX - z * sinX;
+                    const z2 = pos[1] * sinX + z * cosX;
+                    
+                    // Guardar temporalmente
+                    vertex._displayPos = [x, y, z2];
+                });
+                
+                // Modificar temporalmente para renderizado
+                const originalPositions = currentMesh.vertices.map(v => [...v.position]);
+                currentMesh.vertices.forEach(v => {
+                    if (v._displayPos) {
+                        v.position = v._displayPos;
+                    }
+                });
+                
+                // Recalcular normales con posiciones rotadas
+                currentMesh.calculateAllNormals();
+                
+                // Renderizar
+                renderer.render();
+                
+                // Restaurar posiciones originales
+                currentMesh.vertices.forEach((v, i) => {
+                    v.position = originalPositions[i];
+                });
+            }
+            
+            animationId = requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
