@@ -291,7 +291,7 @@ geokids/
    git init
    git add .
    git commit -m "Avances Fase 1 - Implementación de mallas 3D"
-   git remote add origin [tu-repo-url]
+   git remote add origin https://github.com/MartinCortes20/GeoKids
    git push -u origin main
    ```
 
