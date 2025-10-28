@@ -111,7 +111,7 @@ geokids/
 - Optimización con estadísticas
 - Subdivisión con cálculo de incremento
 
-## 📊 Métricas del Código
+##  Métricas del Código
 
 | Archivo | Líneas | Clases/Funciones | Propósito |
 |---------|--------|------------------|-----------|
