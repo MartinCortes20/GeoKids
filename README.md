@@ -30,7 +30,7 @@ geokids/
 
 ```
 
-**Total: ~2,368 líneas de código + documentación**
+
 
 ##  Funcionalidades Implementadas
 
@@ -122,7 +122,7 @@ geokids/
 | canvas2d.js | 341 | 1 clase, 10+ métodos | Renderizado 2D |
 | demo.html | 580 | HTML + CSS + JS | Demo interactiva |
 
-**Total: 2,368 líneas de código funcional**
+
 
 ##  Algoritmos Implementados
 
