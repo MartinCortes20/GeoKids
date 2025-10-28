@@ -340,15 +340,3 @@ geokids/
 **Institución**: ESCOM - IPN
 
 ---
-
-##  Conclusión
-
-Se ha entregado un proyecto completo que cumple y excede los requisitos:
-
- **3/3 Requisitos cumplidos**
- **2,368 líneas de código funcional**
- **7 primitivas implementadas** (más de lo esperado)
- **Demo interactiva completa**
- **Documentación exhaustiva**
- **Sistema de validación robusto**
- **Optimizaciones avanzadas**
